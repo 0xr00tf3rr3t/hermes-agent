@@ -3255,6 +3255,36 @@ DEFAULT_CONFIG = {
             # start.  Flip to false to let .env / shell exports win locally.
             "override_existing": True,
         },
+        "command": {
+            # Master switch.  When false, no helper is ever run — same as
+            # not having this section at all.
+            "enabled": False,
+            # Bulk: argv list for a helper that emits a dotenv (KEY=VALUE)
+            # blob on stdout.  Runs ONCE; every parsed key is contributed.
+            # A LIST, never a shell string — the helper is exec'd directly
+            # (no /bin/sh), so shell metacharacters are inert data.
+            # Example: ["cat", "/run/user/1000/hermes-secrets.env"]
+            "argv": [],
+            # Mapped: ENV_VAR -> argv list.  Each entry runs its own helper
+            # once and the helper's stdout (stripped) becomes that single
+            # secret's value.  These explicit bindings win over the bulk
+            # blob on any contested var.
+            # Example: {"OPENAI_API_KEY": ["pass", "show", "openai/key"]}
+            "env": {},
+            # Env var NAMES the helper is allowed to see (auth/session vars
+            # it needs to reach the vault, e.g. a keyring unlock token).
+            # NEVER the full environment — only PATH/HOME/locale basics plus
+            # the names listed here are passed to the child.
+            "allow_env": [],
+            # Per-helper CLI timeout in seconds.  Helpers must be fast and
+            # non-interactive (an already-unlocked keyring, a tmpfs env
+            # file); a helper that prompts hangs on a closed stdin.
+            "timeout_seconds": 10,
+            # When True (default), helper values overwrite existing env
+            # vars — configuring a helper is explicit intent to source
+            # secrets there, so a stale .env line should not defeat it.
+            "override_existing": True,
+        },
     },
 
     # Paste collapse thresholds (TUI + CLI).
